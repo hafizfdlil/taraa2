@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b080c">
+  <title>Tara AI — Your Intelligence, Your Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+
+:root {
+  --bg: #0b080c;
+  --panel: #171319;
+  --panel-light: #1d1820;
+  --pink: #ff2d91;
+  --pink-bright: #ff4ba2;
+  --pink-soft: #ff8bc1;
+  --text: #f7f1f5;
+  --muted: #a69ba5;
+  --border: rgba(255, 75, 162, .16);
+  --glow: 0 0 28px rgba(255, 45, 145, .15);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+}
+
+button, input, textarea { font: inherit; }
+button { color: inherit; }
+
+.app-shell { min-height: 100vh; }
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 262px;
+  padding: 27px 13px 20px;
+  background: #0a080b;
+  border-right: 1px solid rgba(255,255,255,.07);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 10px 24px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #ff4ba2, #c9005e);
+  box-shadow: 0 0 24px rgba(255,45,145,.45);
+  font-family: Rajdhani, sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.brand-name, .footer-brand {
+  font-family: Rajdhani, sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.brand-name b, .footer-brand b, .eyebrow span {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--pink);
+  color: white;
+  font: 700 12px Inter, sans-serif;
+  letter-spacing: 0;
+}
+
+.navigation { display: grid; gap: 7px; }
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 13px 15px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #d7cfd5;
+  text-align: left;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.nav-link span { width: 21px; color: var(--pink-soft); text-align: center; }
+
+.nav-link:hover, .nav-link.active {
+  background: linear-gradient(100deg, #8e124e, #ed1675);
+  color: white;
+  box-shadow: 0 5px 22px rgba(255, 20, 120, .25);
+}
+
+.nav-link.active span, .nav-link:hover span { color: white; }
+
+.sidebar-bottom {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding: 10px 10px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sidebar-bottom strong { color: #ddd4dc; }
+
+.main-area {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin-left: 262px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 0 25px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  background: rgba(14, 11, 15, .93);
+  backdrop-filter: blur(12px);
+}
+
+.topbar h1 { margin: 0; font: 700 25px Rajdhani, sans-serif; letter-spacing: .5px; }
+.topbar-note { color: var(--muted); font-size: 12px; }
+.topbar-note b { color: var(--pink); font-weight: 500; }
+.menu-button { display: none; }
+
+.content {
+  width: min(100%, 1000px);
+  flex: 1;
+  margin: 0 auto;
+  padding: 24px 28px 42px;
+}
+
+.page { display: none; animation: appear .25s ease; }
+.page.active { display: block; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 177px;
+  padding: 29px;
+  border: 1px solid rgba(255,100,175,.35);
+  border-radius: 20px;
+  background: linear-gradient(112deg, #8e124e 0%, #d4146b 62%, #fa338e 100%);
+  box-shadow: 0 12px 35px rgba(255, 20, 120, .16);
+}
+
+.hero-orb {
+  position: absolute;
+  top: -85px;
+  right: -15px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 157, 205, .12);
+}
+
+.hero > *:not(.hero-orb) { position: relative; }
+.hero .eyebrow { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+.hero .eyebrow span { background: white; color: #d4146b; }
+.hero h2 { margin: 0 0 6px; font: 700 clamp(25px, 3vw, 36px) Rajdhani, sans-serif; }
+.hero p:last-child { max-width: 650px; margin: 0; color: #ffeaf4; line-height: 1.55; }
+
+.stats-grid, .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.stat-card, .feature-card, .tool-panel, .chat-panel, .translator-panel {
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: linear-gradient(145deg, var(--panel-light), var(--panel));
+  box-shadow: var(--glow);
+}
+
+.stat-card {
+  display: grid;
+  gap: 3px;
+  min-height: 92px;
+  padding: 17px 19px;
+}
+
+.stat-card strong { color: var(--pink); font: 700 31px Rajdhani, sans-serif; }
+.stat-card span { font-size: 14px; }
+
+.feature-grid { margin-top: 18px; }
+
+.feature-card {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  min-height: 130px;
+  padding: 19px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+
+.feature-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,75,162,.55);
+  box-shadow: 0 0 30px rgba(255,45,145,.23);
+}
+
+.feature-icon { margin-bottom: 2px; font-size: 24px; }
+.feature-card strong { font-size: 15px; }
+.feature-card small { color: var(--muted); font-size: 12px; }
+
+.section-heading { margin: 13px 0 20px; }
+.eyebrow { color: var(--pink-soft); font-size: 11px; font-weight: 700; letter-spacing: 1.7px; }
+.section-heading .eyebrow { margin: 0 0 6px; }
+.section-heading h2 { margin: 0 0 5px; font: 700 34px Rajdhani, sans-serif; }
+.section-heading p:last-child { margin: 0; color: var(--muted); font-size: 14px; }
+
+.chat-panel { display: flex; flex-direction: column; min-height: 480px; padding: 17px; }
+.messages { display: flex; flex: 1; flex-direction: column; gap: 13px; overflow-y: auto; padding: 4px 3px 20px; }
+.message { display: flex; }
+.user-message { justify-content: flex-end; }
+.message-bubble {
+  max-width: min(78%, 650px);
+  padding: 12px 15px;
+  border: 1px solid var(--border);
+  border-radius: 15px 15px 15px 4px;
+  background: #211923;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.user-message .message-bubble {
+  border-color: rgba(255,75,162,.38);
+  border-radius: 15px 15px 4px 15px;
+  background: linear-gradient(120deg, #9f1559, #d51a70);
+}
+.chat-form, .task-form { display: flex; gap: 10px; }
+.chat-form input, .task-form input, .tool-panel textarea, .translator-columns textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  outline: none;
+  background: #100d12;
+  color: var(--text);
+}
+.chat-form input, .task-form input { min-width: 0; padding: 13px 14px; }
+input:focus, textarea:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,45,145,.1); }
+.primary-button {
+  flex: 0 0 auto;
+  padding: 12px 17px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(120deg, #e51d7d, #ff3d9b);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 18px rgba(255,45,145,.2);
+}
+.primary-button:hover { filter: brightness(1.12); }
+.primary-button:disabled { opacity: .6; cursor: wait; }
+
+.tool-panel, .translator-panel { padding: 20px; }
+.tool-panel label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 600; }
+.tool-panel textarea, .translator-columns textarea {
+  display: block;
+  resize: vertical;
+  min-height: 120px;
+  padding: 14px;
+  line-height: 1.55;
+}
+.tool-panel > .primary-button { margin-top: 12px; }
+.result-box, .translation-output {
+  margin-top: 17px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #100d12;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hidden { display: none !important; }
+
+.language-row {
+  display: grid;
+  grid-template-columns: 1fr 50px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 13px;
+  text-align: center;
+  font-weight: 600;
+}
+.language-row span { padding: 10px; border-radius: 9px; background: #100d12; }
+.swap-button {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #211923;
+  color: var(--pink-soft);
+  font-size: 22px;
+  cursor: pointer;
+}
+.translator-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+.translator-columns textarea, .translation-output { min-height: 180px; margin: 0; }
+.translation-output { color: var(--muted); }
+.translator-panel > .primary-button { margin-top: 14px; }
+
+.task-list { display: grid; gap: 9px; margin: 17px 0 0; padding: 0; list-style: none; }
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: #100d12;
+}
+.task-item input { accent-color: var(--pink); width: 17px; height: 17px; }
+.task-item span { flex: 1; overflow-wrap: anywhere; }
+.task-item.done span { color: var(--muted); text-decoration: line-through; }
+.delete-task {
+  border: 0;
+  background: transparent;
+  color: var(--pink-soft);
+  font-size: 18px;
+  cursor: pointer;
+}
+.empty-state { color: var(--muted); text-align: center; font-size: 13px; }
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 49px;
+  padding: 8px 22px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  color: var(--muted);
+  font-size: 11px;
+}
+.footer-brand { color: white; font-size: 17px; letter-spacing: 1px; }
+.footer-brand b { font-size: 9px; }
+
+.toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 10;
+  max-width: min(420px, calc(100vw - 40px));
+  padding: 12px 16px;
+  border: 1px solid rgba(255,75,162,.35);
+  border-radius: 11px;
+  background: #241722;
+  box-shadow: var(--glow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: .2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.typing { color: var(--pink-soft); font-style: italic; }
+
+@media (max-width: 900px) {
+  .sidebar { width: 225px; }
+  .main-area { margin-left: 225px; }
+  .content { padding-inline: 18px; }
+  .stats-grid, .feature-grid { gap: 10px; }
+}
+
+@media (max-width: 680px) {
+  .sidebar {
+    width: 262px;
+    transform: translateX(-105%);
+    transition: transform .25s ease;
+    box-shadow: 15px 0 35px rgba(0,0,0,.4);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main-area { margin-left: 0; }
+  .topbar { justify-content: flex-start; gap: 13px; padding-inline: 15px; }
+  .menu-button {
+    display: block;
+    border: 0;
+    background: transparent;
+    color: var(--pink-soft);
+    font-size: 21px;
+    cursor: pointer;
+  }
+  .topbar h1 { font-size: 23px; }
+  .topbar-note { margin-left: auto; font-size: 10px; }
+  .content { padding: 17px 14px 28px; }
+  .hero { padding: 22px 19px; }
+  .hero h2 { font-size: 27px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .stat-card { min-height: 75px; }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature-card { min-height: 120px; padding: 15px; }
+  .translator-columns { grid-template-columns: 1fr; }
+  .footer { flex-wrap: wrap; justify-content: center; text-align: center; }
+}
+
+@media (max-width: 390px) {
+  .topbar-note { display: none; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .chat-form { flex-wrap: wrap; }
+  .chat-form .primary-button { width: 100%; }
+}
+.settings-button { margin: 0 0 14px; padding: 11px 15px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: #d7cfd5; text-align: left; cursor: pointer; }
+.settings-button:hover { border-color: var(--pink); color: white; }
+.modal { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; padding: 18px; background: rgba(0,0,0,.65); }
+.modal.show { display: grid; }
+.modal-box { width: min(100%, 460px); padding: 22px; border: 1px solid var(--border); border-radius: 17px; background: var(--panel); box-shadow: var(--glow); }
+.modal-box h3 { margin: 0 0 8px; font: 700 26px Rajdhani, sans-serif; }
+.modal-box p { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.modal-box input { width: 100%; margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 11px; outline: none; background: #100d12; color: var(--text); }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.ghost-button { padding: 12px 17px; border: 1px solid var(--border); border-radius: 11px; background: transparent; cursor: pointer; }
+.api-status { margin-top: 12px; font-size: 12px; color: var(--pink-soft); }
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-page="dashboard" aria-label="Tara AI">
+        <span class="brand-mark">T</span>
+        <span class="brand-name">TARA <b>AI</b></span>
+      </a>
+
+      <nav class="navigation" aria-label="Navigasi utama">
+        <button class="nav-link active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+        <button class="nav-link" data-page="chat"><span>●</span> Tara Chat</button>
+        <button class="nav-link" data-page="study"><span>✦</span> AI Study</button>
+        <button class="nav-link" data-page="translator"><span>◎</span> Translator</button>
+        <button class="nav-link" data-page="generator"><span>✎</span> Text Generator</button>
+        <button class="nav-link" data-page="daily"><span>▦</span> Daily Assistant</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="settings-button" id="open-settings" type="button">🔑 Pengaturan API Key</button>
+        <strong>TARA AI</strong>
+        <span>Your Intelligence, Your Assistant.</span>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="menu-button" id="menu-button" aria-label="Buka navigasi">☰</button>
+        <h1 id="page-title">Dashboard</h1>
+        <span class="topbar-note">Your Intelligence, <b>Your Assistant.</b></span>
+      </header>
+
+      <div class="content">
+        <section class="page active" id="page-dashboard">
+          <div class="hero">
+            <div class="hero-orb"></div>
+            <p class="eyebrow">TARA <span>AI</span> · Your Intelligence, Your Assistant.</p>
+            <h2 id="greeting">Halo! Ada yang bisa dibantu?</h2>
+            <p>Asisten pintar untuk belajar, bertanya, menerjemahkan, menulis, dan mengatur hari dalam satu tempat.</p>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card"><strong id="chat-count">0</strong><span>Pesan chat sesi ini</span></article>
+            <article class="stat-card"><strong id="task-count">0</strong><span>Kegiatan hari ini</span></article>
+            <article class="stat-card"><strong id="done-count">0</strong><span>Kegiatan selesai</span></article>
+          </div>
+
+          <div class="feature-grid">
+            <button class="feature-card" data-page="chat">
+              <span class="feature-icon">💬</span><strong>Tara Chat</strong><small>Tanya apa saja</small>
+            </button>
+            <button class="feature-card" data-page="study">
+              <span class="feature-icon">🎓</span><strong>AI Study</strong><small>Belajar lebih mudah</small>
+            </button>
+            <button class="feature-card" data-page="translator">
+              <span class="feature-icon">🌐</span><strong>Translator</strong><small>Indonesia ⇄ Inggris</small>
+            </button>
+            <button class="feature-card" data-page="generator">
+              <span class="feature-icon">✍️</span><strong>Text Generator</strong><small>Tulis dengan AI</small>
+            </button>
+            <button class="feature-card" data-page="daily">
+              <span class="feature-icon">🗓️</span><strong>Daily Assistant</strong><small>Jadwal & kegiatan harian</small>
+            </button>
+          </div>
+        </section>
+
+        <section class="page" id="page-chat">
+          <div class="section-heading">
+            <p class="eyebrow">ASISTEN AI</p>
+            <h2>Tara Chat</h2>
+            <p>Mulai percakapan atau tanyakan apa saja.</p>
+          </div>
+          <div class="chat-panel">
+            <div class="messages" id="chat-messages" aria-live="polite">
+              <div class="message assistant-message"><div class="message-bubble">Hai! Aku Tara. Ada yang ingin kamu tanyakan?</div></div>
+            </div>
+            <form class="chat-form" id="chat-form">
+              <input id="chat-input" type="text" placeholder="Tulis pesanmu..." autocomplete="off" required>
+              <button class="primary-button" type="submit">Kirim <span>➤</span></button>
+            </form>
+          </div>
+        </section>
+
+        <section class="page" id="page-study">
+          <div class="section-heading">
+            <p class="eyebrow">BELAJAR BERSAMA TARA</p>
+            <h2>AI Study</h2>
+            <p>Masukkan topik atau pertanyaan, lalu minta Tara menjelaskannya.</p>
+          </div>
+          <div class="tool-panel">
+            <label for="study-input">Topik atau pertanyaan</label>
+            <textarea id="study-input" rows="4" placeholder="Contoh: Jelaskan fotosintesis dengan sederhana"></textarea>
+            <button class="primary-button" id="study-button">Bantu saya belajar <span>✦</span></button>
+            <div class="result-box hidden" id="study-result"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-translator">
+          <div class="section-heading">
+            <p class="eyebrow">TERJEMAHKAN DENGAN MUDAH</p>
+            <h2>Translator</h2>
+            <p>Terjemahkan teks Indonesia dan Inggris dengan bantuan AI.</p>
+          </div>
+          <div class="translator-panel">
+            <div class="language-row">
+              <span id="source-language">Indonesia</span>
+              <button class="swap-button" id="swap-languages" aria-label="Tukar bahasa">⇄</button>
+              <span id="target-language">Inggris</span>
+            </div>
+            <div class="translator-columns">
+              <textarea id="translate-input" placeholder="Masukkan teks di sini..."></textarea>
+              <div class="translation-output" id="translate-output">Hasil terjemahan akan muncul di sini.</div>
+            </div>
+            <button class="primary-button" id="translate-button">Terjemahkan <span>→</span></button>
+          </div>
+        </section>
+
+        <section class="page" id="page-generator">
+          <div class="section-heading">
+            <p class="eyebrow">BANTUAN MENULIS</p>
+            <h2>Text Generator</h2>
+            <p>Buat draft, ide, caption, atau teks lain bersama Tara.</p>
+          </div>
+          <div class="tool-panel">
+            <label for="generator-input">Apa yang ingin kamu tulis?</label>
+            <textarea id="generator-input" rows="4" placeholder="Contoh: Buat caption singkat tentang semangat belajar"></textarea>
+            <button class="primary-button" id="generate-button">Buat teks <span>✦</span></button>
+            <div class="result-box hidden" id="generator-result"></div>
+          </div>
+        </section>
+
+        <section class="page" id="page-daily">
+          <div class="section-heading">
+            <p class="eyebrow">ATUR HARI-HARIMU</p>
+            <h2>Daily Assistant</h2>
+            <p>Tambahkan kegiatan. Daftarmu tersimpan di browser ini.</p>
+          </div>
+          <div class="tool-panel">
+            <form class="task-form" id="task-form">
+              <input id="task-input" type="text" placeholder="Contoh: Belajar matematika" required>
+              <button class="primary-button" type="submit">Tambah <span>＋</span></button>
+            </form>
+            <ul class="task-list" id="task-list"></ul>
+            <p class="empty-state" id="empty-tasks">Belum ada kegiatan. Tambahkan kegiatan pertamamu!</p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <span class="footer-brand">TARA <b>AI</b></span>
+        <span>Your Intelligence, Your Assistant.</span>
+        <span>© 2026 TARA AI · Dibuat untuk membantu aktivitas harian</span>
+      </footer>
+    </main>
+  </div>
+
+
+  <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-box">
+      <h3 id="settings-title">Pengaturan API Key</h3>
+      <p>Tempel API key Gemini gratismu (dari Google AI Studio) agar Tara bisa menjawab dengan AI. Key hanya disimpan di browser ini dan tidak dikirim ke mana pun selain Google. Tanpa key, Tara berjalan di mode demo.</p>
+      <input id="api-key-input" type="password" placeholder="Tempel API key Gemini di sini" autocomplete="off">
+      <input id="model-input" type="text" placeholder="Nama model" autocomplete="off">
+      <div class="modal-actions">
+        <button class="primary-button" id="save-settings" type="button">Simpan</button>
+        <button class="ghost-button" id="clear-settings" type="button">Hapus key</button>
+        <button class="ghost-button" id="close-settings" type="button">Tutup</button>
+      </div>
+      <p class="api-status" id="api-status"></p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+const pages = ["dashboard", "chat", "study", "translator", "generator", "daily"];
+const pageTitles = {
+  dashboard: "Dashboard",
+  chat: "Tara Chat",
+  study: "AI Study",
+  translator: "Translator",
+  generator: "Text Generator",
+  daily: "Daily Assistant"
+};
+
+let chatCount = 0;
+let translateDirection = "id-en";
+let toastTimer;
+
+const $ = (selector) => document.querySelector(selector);
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+function showPage(name) {
+  if (!pages.includes(name)) return;
+
+  document.querySelectorAll(".page").forEach((page) => page.classList.remove("active"));
+  document.querySelectorAll(".nav-link").forEach((link) => {
+    link.classList.toggle("active", link.dataset.page === name);
+  });
+
+  $(`#page-${name}`).classList.add("active");
+  $("#page-title").textContent = pageTitles[name];
+  $("#sidebar").classList.remove("open");
+}
+
+document.querySelectorAll("[data-page]").forEach((element) => {
+  element.addEventListener("click", () => showPage(element.dataset.page));
+});
+
+$("#menu-button").addEventListener("click", () => {
+  $("#sidebar").classList.toggle("open");
+});
+
+function setGreeting() {
+  const hour = new Date().getHours();
+  let greeting = "Halo! Ada yang bisa dibantu?";
+  if (hour < 11) greeting = "Selamat pagi! Ada yang bisa dibantu?";
+  else if (hour < 15) greeting = "Selamat siang! Ada yang bisa dibantu?";
+  else if (hour < 18) greeting = "Selamat sore! Ada yang bisa dibantu?";
+  else greeting = "Selamat malam! Ada yang bisa dibantu?";
+  $("#greeting").textContent = greeting;
+}
+
+function appendMessage(text, sender) {
+  const row = document.createElement("div");
+  row.className = `message ${sender === "user" ? "user-message" : "assistant-message"}`;
+  const bubble = document.createElement("div");
+  bubble.className = "message-bubble";
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  $("#chat-messages").appendChild(row);
+  $("#chat-messages").scrollTop = $("#chat-messages").scrollHeight;
+  return row;
+}
+
+const KEY_STORAGE = "tara-ai-gemini-key";
+const MODEL_STORAGE = "tara-ai-gemini-model";
+const DEFAULT_MODEL = "gemini-3.8-flash";
+
+function store(name, value) {
+  try {
+    if (value === null) localStorage.removeItem(name);
+    else localStorage.setItem(name, value);
+  } catch {}
+}
+
+function read(name) {
+  try { return localStorage.getItem(name) || ""; } catch { return ""; }
+}
+
+function demoAnswer(feature, text) {
+  if (feature === "translate") {
+    return "Mode demo: hasil terjemahan AI belum aktif. Klik 'Pengaturan API Key' lalu masukkan API key Gemini untuk menggunakan translator.";
+  }
+  if (feature === "generate") {
+    return `Mode demo — ide untuk permintaanmu:\n\nTopik: ${text}\n\nTambahkan API key Gemini lewat 'Pengaturan API Key' agar Tara bisa membuat teks lengkap sesuai permintaan.`;
+  }
+  if (feature === "study") {
+    return `Mode demo — pertanyaan belajarmu: ${text}\n\nCoba pecah topik ini menjadi bagian kecil, cari konsep utamanya, lalu buat contoh sederhana. Tambahkan API key Gemini lewat 'Pengaturan API Key' untuk mendapatkan penjelasan yang lebih lengkap.`;
+  }
+  return `Hai! Aku Tara AI. Pesanmu: “${text}”\n\nSaat ini aku sedang dalam mode demo. Tambahkan API key Gemini lewat 'Pengaturan API Key' agar aku bisa menjawab dengan AI.`;
+}
+
+async function askGemini(prompt) {
+  const apiKey = read(KEY_STORAGE).trim();
+  const model = (read(MODEL_STORAGE) || DEFAULT_MODEL).trim();
+  if (!apiKey) return { answer: null, notice: "API key belum diatur. Jawaban berikut adalah contoh mode demo." };
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  try {
+    let response;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+        })
+      });
+      if (response.status !== 429 && response.status !== 503) break;
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 2 ** attempt * 1000));
+    }
+
+    if (!response.ok) {
+      let details = "";
+      try { details = ((await response.json()).error || {}).message || ""; } catch {}
+      let reason = "Permintaan ke Gemini ditolak.";
+      if (response.status === 400 || response.status === 401 || response.status === 403) reason = "API key tidak valid atau tidak memiliki akses ke model.";
+      else if (response.status === 404) reason = `Model '${model}' tidak ditemukan atau tidak tersedia.`;
+      else if (response.status === 429) reason = "Kuota atau limit permintaan Gemini sudah tercapai.";
+      else if (response.status === 503) reason = "Model Gemini sedang overload atau sangat ramai.";
+      let notice = `${reason} HTTP ${response.status}. Jawaban berikut adalah contoh mode demo.`;
+      if (details) notice += ` Detail: ${details}`;
+      return { answer: null, notice };
+    }
+
+    const data = await response.json();
+    const parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+    const answer = parts.map((p) => p.text || "").filter(Boolean).join("\n").trim();
+    if (!answer) return { answer: null, notice: "Gemini belum memberikan jawaban. Menampilkan mode demo." };
+    return { answer, notice: null };
+  } catch {
+    return { answer: null, notice: "Koneksi ke Gemini gagal. Periksa koneksi internet atau coba lagi nanti. Jawaban berikut adalah contoh mode demo." };
+  }
+}
+
+// Pengganti backend Flask: dipanggil dengan "endpoint" yang sama seperti sebelumnya.
+async function postJson(endpoint, payload) {
+  let feature, prompt, text;
+
+  if (endpoint === "/api/chat") {
+    feature = "chat"; text = payload.message;
+    prompt = "Kamu adalah Tara AI, asisten yang ramah dan membantu dalam bahasa Indonesia. Jawab dengan jelas dan mudah dipahami.\n\nPesan pengguna: " + text;
+  } else if (endpoint === "/api/translate") {
+    feature = "translate"; text = payload.text;
+    const instruction = payload.direction === "en-id"
+      ? "Terjemahkan teks berikut dari bahasa Inggris ke bahasa Indonesia. Pertahankan makna dan nada aslinya. Berikan hanya hasil terjemahan."
+      : "Terjemahkan teks berikut dari bahasa Indonesia ke bahasa Inggris. Pertahankan makna dan nada aslinya. Berikan hanya hasil terjemahan.";
+    prompt = `${instruction}\n\nTeks:\n${text}`;
+  } else if (endpoint === "/api/generate") {
+    feature = "generate"; text = payload.prompt;
+    prompt = "Buat teks sesuai permintaan pengguna. Gunakan bahasa Indonesia kecuali pengguna meminta bahasa lain. Rapikan format agar mudah dibaca.\n\nPermintaan: " + text;
+  } else if (endpoint === "/api/study") {
+    feature = "study"; text = payload.question;
+    prompt = "Kamu adalah tutor belajar yang sabar. Jelaskan dalam bahasa Indonesia dengan langkah-langkah sederhana dan contoh jika sesuai.\n\nTopik atau pertanyaan: " + text;
+  } else {
+    throw new Error("Fitur tidak dikenal.");
+  }
+
+  const { answer, notice } = await askGemini(prompt);
+  if (answer) return { answer, demo: false, notice: null };
+  return { answer: demoAnswer(feature, text), demo: true, notice };
+}
+
+// Pengaturan API key
+function updateApiStatus() {
+  $("#api-status").textContent = read(KEY_STORAGE) ? "Status: API key tersimpan, mode AI aktif." : "Status: belum ada API key, mode demo.";
+}
+$("#open-settings").addEventListener("click", () => {
+  $("#api-key-input").value = read(KEY_STORAGE);
+  $("#model-input").value = read(MODEL_STORAGE) || DEFAULT_MODEL;
+  updateApiStatus();
+  $("#settings-modal").classList.add("show");
+});
+$("#close-settings").addEventListener("click", () => $("#settings-modal").classList.remove("show"));
+$("#settings-modal").addEventListener("click", (e) => { if (e.target.id === "settings-modal") e.currentTarget.classList.remove("show"); });
+$("#save-settings").addEventListener("click", () => {
+  store(KEY_STORAGE, $("#api-key-input").value.trim() || null);
+  store(MODEL_STORAGE, $("#model-input").value.trim() || null);
+  updateApiStatus();
+  showToast("Pengaturan disimpan.");
+  $("#settings-modal").classList.remove("show");
+});
+$("#clear-settings").addEventListener("click", () => {
+  store(KEY_STORAGE, null);
+  $("#api-key-input").value = "";
+  updateApiStatus();
+  showToast("API key dihapus.");
+});
+
+$("#chat-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = $("#chat-input");
+  const message = input.value.trim();
+  if (!message) return;
+
+  appendMessage(message, "user");
+  input.value = "";
+  chatCount += 1;
+  $("#chat-count").textContent = chatCount;
+
+  const typing = appendMessage("Tara sedang mengetik…", "assistant");
+  typing.querySelector(".message-bubble").classList.add("typing");
+
+  try {
+    const data = await postJson("/api/chat", { message });
+    typing.querySelector(".message-bubble").textContent = data.answer;
+    typing.querySelector(".message-bubble").classList.remove("typing");
+    if (data.notice) showToast(data.notice);
+  } catch (error) {
+    typing.querySelector(".message-bubble").textContent = error.message;
+    showToast(error.message);
+  }
+
+  $("#chat-messages").scrollTop = $("#chat-messages").scrollHeight;
+});
+
+async function runTool(button, inputSelector, resultSelector, endpoint, payloadKey) {
+  const input = $(inputSelector);
+  const result = $(resultSelector);
+  const value = input.value.trim();
+
+  if (!value) {
+    showToast("Isi dulu teks atau pertanyaannya ya.");
+    input.focus();
+    return;
+  }
+
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = "Tara sedang menyiapkan…";
+  result.classList.remove("hidden");
+  result.textContent = "Sedang mengetik…";
+
+  try {
+    const data = await postJson(endpoint, { [payloadKey]: value });
+    result.textContent = data.answer;
+    if (data.notice) showToast(data.notice);
+  } catch (error) {
+    result.textContent = error.message;
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+$("#study-button").addEventListener("click", (event) => {
+  runTool(event.currentTarget, "#study-input", "#study-result", "/api/study", "question");
+});
+
+$("#generate-button").addEventListener("click", (event) => {
+  runTool(event.currentTarget, "#generator-input", "#generator-result", "/api/generate", "prompt");
+});
+
+$("#swap-languages").addEventListener("click", () => {
+  translateDirection = translateDirection === "id-en" ? "en-id" : "id-en";
+  $("#source-language").textContent = translateDirection === "id-en" ? "Indonesia" : "Inggris";
+  $("#target-language").textContent = translateDirection === "id-en" ? "Inggris" : "Indonesia";
+
+  const sourceText = $("#translate-input").value;
+  $("#translate-input").value = $("#translate-output").textContent === "Hasil terjemahan akan muncul di sini."
+    ? sourceText
+    : $("#translate-output").textContent;
+  $("#translate-output").textContent = "Hasil terjemahan akan muncul di sini.";
+});
+
+$("#translate-button").addEventListener("click", async (event) => {
+  const input = $("#translate-input").value.trim();
+  if (!input) {
+    showToast("Masukkan teks yang ingin diterjemahkan.");
+    return;
+  }
+
+  const button = event.currentTarget;
+  button.disabled = true;
+  button.textContent = "Menerjemahkan…";
+  $("#translate-output").textContent = "Tara sedang menerjemahkan…";
+
+  try {
+    const data = await postJson("/api/translate", {
+      text: input,
+      direction: translateDirection
+    });
+    $("#translate-output").textContent = data.answer;
+    if (data.notice) showToast(data.notice);
+  } catch (error) {
+    $("#translate-output").textContent = error.message;
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Terjemahkan <span>→</span>';
+  }
+});
+
+const TASKS_KEY = "tara-ai-daily-tasks";
+
+function loadTasks() {
+  try {
+    return JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function saveTasks(tasks) {
+  try { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); } catch {}
+  renderTasks();
+}
+
+function renderTasks() {
+  const tasks = loadTasks();
+  const list = $("#task-list");
+  list.replaceChildren();
+
+  tasks.forEach((task) => {
+    const item = document.createElement("li");
+    item.className = `task-item${task.done ? " done" : ""}`;
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = Boolean(task.done);
+    checkbox.setAttribute("aria-label", "Tandai kegiatan selesai");
+    checkbox.addEventListener("change", () => {
+      const updated = loadTasks();
+      const target = updated.find((entry) => entry.id === task.id);
+      if (target) target.done = checkbox.checked;
+      saveTasks(updated);
+    });
+
+    const label = document.createElement("span");
+    label.textContent = task.text;
+
+    const remove = document.createElement("button");
+    remove.className = "delete-task";
+    remove.type = "button";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", "Hapus kegiatan");
+    remove.addEventListener("click", () => {
+      saveTasks(loadTasks().filter((entry) => entry.id !== task.id));
+    });
+
+    item.append(checkbox, label, remove);
+    list.appendChild(item);
+  });
+
+  const completed = tasks.filter((task) => task.done).length;
+  $("#task-count").textContent = tasks.length;
+  $("#done-count").textContent = completed;
+  $("#empty-tasks").classList.toggle("hidden", tasks.length > 0);
+}
+
+$("#task-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("#task-input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const tasks = loadTasks();
+  tasks.push({ id: `${Date.now()}-${Math.random()}`, text, done: false });
+  saveTasks(tasks);
+  input.value = "";
+  input.focus();
+});
+
+setGreeting();
+renderTasks();
+</script>
+</body>
+</html>
